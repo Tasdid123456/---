@@ -68,7 +68,6 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val MESSENGER_URL = "https://www.messenger.com/"
-        // পরিষ্কার Chrome User-Agent যাতে Messenger লগিন এবং WebRTC কল ১০০% কাজ করে
         private const val DESKTOP_CHROME_UA =
             "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     }
@@ -148,7 +147,7 @@ class MainActivity : AppCompatActivity() {
             javaScriptCanOpenWindowsAutomatically = true
             setSupportMultipleWindows(true)
             useWideViewPort = true
-            loadWithOverviewMode = true
+            loadWithOverviewMode = false
             allowFileAccess = true
             allowContentAccess = true
             mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
@@ -175,6 +174,11 @@ class MainActivity : AppCompatActivity() {
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                 super.onPageStarted(view, url, favicon)
                 progressBar.visibility = View.VISIBLE
+            }
+
+            override fun onPageCommitVisible(view: WebView?, url: String?) {
+                super.onPageCommitVisible(view, url)
+                view?.evaluateJavascript(callBgScript, null)
             }
 
             override fun onPageFinished(view: WebView?, url: String?) {
@@ -218,7 +222,6 @@ class MainActivity : AppCompatActivity() {
                 isUserGesture: Boolean,
                 resultMsg: Message?
             ): Boolean {
-                // Messenger কল এবং Facebook লগিন পপআপ সাপোর্টের জন্য
                 val popup = WebView(this@MainActivity).apply {
                     layoutParams = FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
